@@ -1,0 +1,11 @@
+{
+    "venvPath": "c:\\Users\\vigne\\OneDrive\\Desktop\\New folder\\dr_detection_app",
+    "venv": ".venv",
+    "typeCheckingMode": "standard",
+    "reportCallIssue": "none",
+    "reportArgumentType": "none",
+    "reportAttributeAccessIssue": "none",
+    "extraPaths": [
+        "c:\\Users\\vigne\\OneDrive\\Desktop\\New folder\\dr_detection_app"
+    ]
+}

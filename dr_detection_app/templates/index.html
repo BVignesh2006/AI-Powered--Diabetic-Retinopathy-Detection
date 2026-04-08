@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Upload | RetinaAI{% endblock %}
+
+{% block content %}
+<section class="hero-section bg-gradient-navy text-white text-center py-5 mb-5 shadow-sm">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3 d-flex align-items-center justify-content-center">
+            <i class="fa-solid fa-eye me-3"></i> Diabetic Retinopathy Detection
+        </h1>
+        <p class="lead text-light mb-0">Utilizing high-density Ben Graham filtering matrices and explainable AI for precise diagnosis support.</p>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Upload Container -->
+            <div class="card card-premium shadow border-0 overflow-hidden mb-4">
+                <div class="card-header bg-white text-dark py-3 border-0 d-flex align-items-center">
+                    <i class="fa-solid fa-circle-nodes me-2 text-magenta fs-4"></i>
+                    <h5 class="mb-0 fw-bold">Execute Diagnostic Matrix</h5>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <div class="mb-4">
+                            <label for="patient_name" class="form-label fw-bold text-dark">Patient Identification Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="fa-solid fa-user-circle text-muted"></i></span>
+                                <input type="text" class="form-control form-control-lg bg-light border-0" id="patient_name" name="patient_name" placeholder="e.g., John Doe" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="patient_email" class="form-label fw-bold text-dark">Patient Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="fa-solid fa-envelope text-muted"></i></span>
+                                <input type="email" class="form-control form-control-lg bg-light border-0" id="patient_email" name="patient_email" placeholder="e.g., john.doe@example.com" required>
+                            </div>
+                        </div>
+
+
+                        <!-- Drag and Drop Overlay -->
+                        <div class="upload-zone mb-4" id="uploadZone">
+                            <input type="file" name="image" id="imageInput" class="file-input" accept="image/png, image/jpeg" required>
+                            <div class="upload-content text-center py-4">
+                                <i class="fa-solid fa-cloud-arrow-up display-1 text-magenta mb-3"></i>
+                                <h6 class="fw-bold text-dark mb-1">Drag and drop Fundus retinal scan here</h6>
+                                <p class="text-muted small mb-0">Acceptable Formats: JPG, PNG (Max 16MB)</p>
+                            </div>
+                            <!-- Image Hover Preview Layer -->
+                            <div class="preview-overlay d-none" id="previewOverlay">
+                                <img src="" id="previewImage" class="img-fluid rounded shadow-sm" alt="Fundus Preview">
+                                <button type="button" class="btn btn-danger btn-sm top-corner" id="removeBtn"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-magenta btn-lg fw-bold shadow-sm d-flex align-items-center justify-content-center" id="submitBtn">
+                                <i class="fa-solid fa-chart-line me-2"></i> Execute Inference Engine
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <!-- Features Description row -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card card-premium border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-start">
+                            <div class="feature-icon bg-light-primary rounded shadow-sm p-3 me-3 text-cyan">
+                                <i class="fa-solid fa-wand-magic-sparkles fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Ben Graham Filter</h6>
+                                <p class="text-muted mb-0 small">Subtractive illumination filters optimized to reduce noise and enhance dense macular density scans.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card card-premium border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-start">
+                            <div class="feature-icon bg-light-danger rounded shadow-sm p-3 me-3 text-magenta">
+                                <i class="fa-solid fa-brain fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Explainable Grad-CAM</h6>
+                                <p class="text-muted mb-0 small">Highlights pixels activating final logits directly back on layer tensors for transparency.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const zone = document.getElementById('uploadZone');
+    const input = document.getElementById('imageInput');
+    const overlay = document.getElementById('previewOverlay');
+    const preview = document.getElementById('previewImage');
+    const removeBtn = document.getElementById('removeBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Trigger Click
+    zone.addEventListener('click', (e) => {
+        if (e.target.id !== 'removeBtn' && !removeBtn.contains(e.target)) {
+            input.click();
+        }
+    });
+
+    // Drag Drop Actions
+    zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('drag-active');
+    });
+
+    zone.addEventListener('dragleave', () => {
+        zone.classList.remove('drag-active');
+    });
+
+    zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('drag-active');
+        if (e.dataTransfer.files.length > 0) {
+            input.files = e.dataTransfer.files;
+            handlePreview(e.dataTransfer.files[0]);
+        }
+    });
+
+    // File Input Change
+    input.addEventListener('change', () => {
+        if (input.files.length > 0) {
+            handlePreview(input.files[0]);
+        }
+    });
+
+    function handlePreview(file) {
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                overlay.classList.remove('d-none');
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Remove Attachment 
+    removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        input.value = '';
+        preview.src = '';
+        overlay.classList.add('d-none');
+    });
+
+    // Loading State submission
+    const form = document.getElementById('uploadForm');
+    form.addEventListener('submit', () => {
+        submitBtn.innerHTML = '<span class="spinner-grow spinner-grow-sm me-2"></span> Initializing Neural Node...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}

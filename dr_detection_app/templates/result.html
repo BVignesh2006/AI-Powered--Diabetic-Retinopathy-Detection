@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnosis Result | RetinaAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header Summary Layer -->
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="fa-solid fa-file-waveform text-cyan me-2"></i> Inference Diagnosis Report
+            </h2>
+            <p class="text-muted"><i class="fa-solid fa-id-card me-1"></i> Patient Configuration ID: #{{ record.id }} | {{ record.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fa-solid fa-reply me-1"></i> Return Index</a>
+        </div>
+    </div>
+
+    <!-- Metric Status Container -->
+    <div class="card card-premium shadow border-0 overflow-hidden mb-5">
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-md-4 text-center text-md-start">
+                    <small class="text-muted text-uppercase fw-bold">Patient Details</small>
+                    <h3 class="fw-bold text-dark mt-2 mb-0">{{ record.patient_name }}</h3>
+                    {% if record.patient_email %}
+                    <p class="text-muted mb-0 small"><i class="fa-solid fa-envelope me-1"></i> {{ record.patient_email }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4 text-center">
+                    <small class="text-muted text-uppercase fw-bold">Final Logits Prediction</small>
+                    <div>
+                        {% if record.prediction == 'Diabetic Retinopathy' %}
+                            <span class="badge bg-danger p-3 fw-bold fs-6 shadow-sm mt-2 rounded-pill d-inline-flex align-items-center">
+                                <i class="fa-solid fa-triangle-exclamation me-2"></i> Diabetic Retinopathy
+                            </span>
+                        {% else %}
+                            <span class="badge bg-success p-3 fw-bold fs-6 shadow-sm mt-2 rounded-pill d-inline-flex align-items-center">
+                                <i class="fa-solid fa-circle-check me-2"></i> Healthy Retinal Configuration
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted text-uppercase fw-bold">Statistical Confidence</small>
+                    <div class="d-flex align-items-center mt-2">
+                        <div class="progress flex-grow-1 bg-light shadow-sm" style="height: 12px; border-radius: 10px;">
+                            <div class="progress-bar {% if record.prediction == 'Diabetic Retinopathy' %}bg-danger{% else %}bg-success{% endif %} progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: {{ record.confidence_score }}%" 
+                                 aria-valuenow="{{ record.confidence_score }}" aria-valuemin="0" aria-valuemax="100">
+                            </div>
+                        </div>
+                        <span class="ms-3 fw-bold fs-5 text-dark">{{ "%.1f"|format(record.confidence_score) }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Imaging Matrix Visualization Cascade -->
+    <div class="row g-4 mb-4">
+        <!-- Original Image -->
+        <div class="col-lg-4 col-md-4">
+            <div class="card card-premium border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3 fw-bold text-dark">
+                    <i class="fa-solid fa-image me-1 text-cyan"></i> 1. Original Retinal Scan
+                </div>
+                <div class="card-body text-center p-3">
+                    <img src="{{ url_for('static', filename='uploads/' + record.image_filename) }}" class="img-fluid rounded shadow-sm border" alt="Original Image">
+                    <p class="text-muted small mt-2 mb-0">Direct Upload Asset without density extraction filters.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ben Graham Processed -->
+        <div class="col-lg-4 col-md-4">
+            <div class="card card-premium border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3 fw-bold text-dark">
+                    <i class="fa-solid fa-filter me-1 text-magenta"></i> 2. Ben Graham Subtraction
+                </div>
+                <div class="card-body text-center p-3">
+                    <img src="{{ url_for('static', filename='uploads/' + processed_filename) }}" class="img-fluid rounded shadow-sm border" alt="Processed Image">
+                    <p class="text-muted small mt-2 mb-0">Gaussian background lighting deductions maximize spatial vessel density reading.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grad-CAM Layout -->
+        <div class="col-lg-4 col-md-4">
+            <div class="card card-premium border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 py-3 fw-bold text-dark">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1 text-cyan"></i> 3. Explainable AI (Grad-CAM)
+                </div>
+                <div class="card-body text-center p-3">
+                    <img src="{{ url_for('static', filename='uploads/' + record.heatmap_filename) }}" class="img-fluid rounded shadow-sm border" alt="Grad-CAM Heatmap">
+                    <p class="text-muted small mt-2 mb-0">Red overlays map precise tensor matrices activating final model logits weights.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

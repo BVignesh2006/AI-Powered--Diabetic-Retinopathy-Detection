@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard History | RetinaAI{% endblock %}
+
+{% block content %}
+<section class="dashboard-stats py-5 bg-gradient-navy text-white text-center mb-5">
+    <div class="container">
+        <h2 class="fw-bold mb-4"><i class="fa-solid fa-chart-pie me-2"></i> Clinical Analytics Dashboard</h2>
+        <div class="row g-4 justify-content-center">
+            <!-- Stat Card Total Scans -->
+            <div class="col-md-3 col-sm-6">
+                <div class="card bg-glass text-white border-0 shadow-sm h-100">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="fa-solid fa-file-medical fs-1 mb-2 text-cyan"></i>
+                        <h1 class="display-6 fw-bold mb-0">{{ total }}</h1>
+                        <small class="text-light-opacity">Total Diagnostics</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat Card DR Cases -->
+            <div class="col-md-3 col-sm-6">
+                <div class="card bg-glass text-white border-0 shadow-sm h-100">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="fa-solid fa-triangle-exclamation fs-1 mb-2 text-warning"></i>
+                        <h1 class="display-6 fw-bold mb-0">{{ dr_cases }}</h1>
+                        <small class="text-light-opacity">Diabetic Retinopathy Cases</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat Card Average Accuracy -->
+            <div class="col-md-3 col-sm-6">
+                <div class="card bg-glass text-white border-0 shadow-sm h-100">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                        <i class="fa-solid fa-percent fs-1 mb-2 text-magenta"></i>
+                        <h1 class="display-6 fw-bold mb-0">{{ "%.1f"|format(avg_conf) }}%</h1>
+                        <small class="text-light-opacity">Average Engine Confidence</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <div class="card card-premium shadow border-0">
+        <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between border-0">
+            <h5 class="mb-0 fw-bold text-dark"><i class="fa-solid fa-table-list me-2 text-cyan"></i> Diagnosis Log Timeline</h5>
+            <small class="text-muted"><i class="fa-solid fa-clock me-1"></i> Ordered by latest records</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary">
+                        <tr>
+                            <th class="ps-4">Log ID</th>
+                            <th>Patient Name</th>
+                            <th>Patient Email</th>
+                            <th>Prediction</th>
+
+                            <th>Confidence</th>
+                            <th>Timestamp</th>
+                            <th class="text-end pe-4">Diagnostic View</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if records %}
+                            {% for r in records %}
+                                <tr>
+                                    <td class="ps-4 fw-bold">#{{ r.id }}</td>
+                                    <td>{{ r.patient_name }}</td>
+                                    <td class="text-muted small">{{ r.patient_email if r.patient_email else "N/A" }}</td>
+                                    <td>
+
+                                        {% if r.prediction == 'Diabetic Retinopathy' %}
+                                            <span class="badge bg-danger-light text-danger rounded-pill px-3 py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> DR Detect</span>
+                                        {% else %}
+                                            <span class="badge bg-success-light text-success rounded-pill px-3 py-2"><i class="fa-solid fa-check-circle me-1"></i> Healthy</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1" style="height: 6px; border-radius: 4px; width: 100px;">
+                                                <div class="progress-bar {% if r.prediction == 'Diabetic Retinopathy' %}bg-danger{% else %}bg-success{% endif %}" 
+                                                     style="width: {{ r.confidence_score }}%"></div>
+                                            </div>
+                                            <span class="ms-2 small fw-bold">{{ "%.1f"|format(r.confidence_score) }}%</span>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted">{{ r.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td class="text-end pe-4">
+                                        <a href="{{ url_for('result', id=r.id) }}" class="btn btn-sm btn-outline-cyan rounded-pill px-3"><i class="fa-solid fa-file-waveform me-1"></i> Open Log Details</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-folder-open display-4 mb-3 d-block text-magenta"></i> No diagnostics logged yet. 
+                                    <a href="{{ url_for('index') }}" class="d-block mt-2">Upload First Scan</a>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
